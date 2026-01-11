@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фоновое видео</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .video-background video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            
+            /* Для разных браузеров */
+            object-fit: cover;
+        }
+        
+        /* Затемнение видео для лучшей читаемости текста */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 0;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            p {
+                font-size: 1rem;
+            }
+            
+            .video-background video {
+                /* На мобильных можно использовать landscape video */
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+        }
+        
+        /* Если видео портретное, можно добавить */
+        .portrait-mode {
+            transform: translate(-50%, -50%) rotate(90deg);
+            width: 100vh;
+            height: 100vw;
+        }
+    </style>
+</head>
+<body>
+    <!-- Фоновое видео -->
+    <div class="video-background">
+        <video id="bgVideo" autoplay muted loop playsinline>
+            <source src="VID_20260111_193749_512.mp4" type="video/mp4">
+            Ваш браузер не поддерживает видео.
+        </video>
+    </div>
+    
+    <!-- Затемнение для лучшей читаемости -->
+    <div class="video-overlay"></div>
+    
+    <!-- Основной контент -->
+    <div class="content">
+        <h1>Заголовок на фоне видео</h1>
+        <p>Этот текст отображается поверх фонового видео. Вы можете добавить здесь любой контент: текст, кнопки, формы и т.д.</p>
+        <p>Видео автоматически воспроизводится, зациклено и без звука.</p>
+        
+        <div class="controls">
+            <button onclick="togglePlay()">Пауза/Продолжить</button>
+            <button onclick="toggleMute()">Включить/Выключить звук</button>
+            <button onclick="toggleLoop()">Повтор: Вкл/Выкл</button>
+        </div>
+    </div>
+    
+    <script>
+        const video = document.getElementById('bgVideo');
+        
+        // Функции управления
+        function togglePlay() {
+            if (video.paused) {
+                video.play();
+            } else {
+                video.pause();
+            }
+        }
+        
+        function toggleMute() {
+            video.muted = !video.muted;
+            alert(video.muted ? 'Звук выключен' : 'Звук включен');
+        }
+        
+        function toggleLoop() {
+            video.loop = !video.loop;
+            alert(video.loop ? 'Повтор включен' : 'Повтор выключен');
+        }
+        
+        // Автоматическое определение портретного видео
+        function checkVideoOrientation() {
+            video.addEventListener('loadedmetadata', function() {
+                if (video.videoWidth < video.videoHeight) {
+                    // Портретное видео
+                    video.classList.add('portrait-mode');
+                }
+            });
+        }
+        
+        // Проверка при загрузке
+        window.addEventListener('load', checkVideoOrientation);
+        
+        // Обработка ошибок
+        video.addEventListener('error', function(e) {
+            console.error('Ошибка загрузки видео:', e);
+            alert('Ошибка загрузки видео. Проверьте путь к файлу: VID_20260111_193749_512.mp4');
+        });
+    </script>
+</body>
+</html>
